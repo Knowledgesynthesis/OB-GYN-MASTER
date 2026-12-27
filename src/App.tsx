@@ -1,47 +1,42 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import { useEffect } from 'react'
-import { useStore } from './store/useStore'
-import Layout from './components/Layout'
-import Home from './pages/Home'
-import ModulePage from './pages/ModulePage'
-import Assessment from './pages/Assessment'
-import Cases from './pages/Cases'
-import CaseDetail from './pages/CaseDetail'
-import Glossary from './pages/Glossary'
-import Settings from './pages/Settings'
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Shell } from '@/components/layout/Shell';
+import Home from '@/pages/Home';
 
-function App() {
-  const setOfflineStatus = useStore((state) => state.setOfflineStatus)
+const Sim = lazy(() => import('@/pages/Sim'));
+const Playbooks = lazy(() => import('@/pages/Playbooks'));
+const PlaybookPage = lazy(() => import('@/pages/PlaybookPage'));
+const Practice = lazy(() => import('@/pages/Practice'));
+const Sources = lazy(() => import('@/pages/Sources'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
 
-  useEffect(() => {
-    // Set up online/offline event listeners
-    const handleOnline = () => setOfflineStatus(false)
-    const handleOffline = () => setOfflineStatus(true)
+/** Links from the first version of this app, which had seven reading modules. */
+const OLD: [string, string][] = [
+  ['/module/prenatal', '/playbooks'], ['/module/hypertension', '/playbook/eclampsia'], ['/module/labor', '/playbook/tracing'],
+  ['/module/fetal-monitoring', '/playbook/tracing'], ['/module/postpartum', '/playbook/pph'], ['/module/gyn-emergencies', '/playbook/ectopic'],
+  ['/module/infections', '/playbook/sepsis'], ['/assessment', '/practice'], ['/cases', '/'], ['/case', '/'], ['/glossary', '/playbooks'], ['/settings', '/sources'],
+];
 
-    window.addEventListener('online', handleOnline)
-    window.addEventListener('offline', handleOffline)
-
-    return () => {
-      window.removeEventListener('online', handleOnline)
-      window.removeEventListener('offline', handleOffline)
-    }
-  }, [setOfflineStatus])
-
+export default function App() {
   return (
-    <Router>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/module/:moduleId" element={<ModulePage />} />
-          <Route path="/assessment/:moduleId" element={<Assessment />} />
-          <Route path="/cases" element={<Cases />} />
-          <Route path="/case/:caseId" element={<CaseDetail />} />
-          <Route path="/glossary" element={<Glossary />} />
-          <Route path="/settings" element={<Settings />} />
-        </Routes>
-      </Layout>
-    </Router>
-  )
+    <BrowserRouter>
+      <Shell>
+        <Suspense fallback={<div className="py-20 text-center text-muted-foreground">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/sim/:id" element={<Sim />} />
+            <Route path="/playbooks" element={<Playbooks />} />
+            <Route path="/playbook/:id" element={<PlaybookPage />} />
+            <Route path="/practice" element={<Practice />} />
+            <Route path="/sources" element={<Sources />} />
+            {OLD.flatMap(([from, to]) => [
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />,
+              <Route key={`${from}/*`} path={`${from}/*`} element={<Navigate to={to} replace />} />,
+            ])}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </Shell>
+    </BrowserRouter>
+  );
 }
-
-export default App
