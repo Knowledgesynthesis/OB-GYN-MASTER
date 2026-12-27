@@ -82,10 +82,16 @@ export function Monitor({ s }: { s: SimState }) {
         <Tile label="Pressure" value={`${s.vitals.sbp}/${s.vitals.dbp}`} tone={s.vitals.sbp >= 160 || s.vitals.sbp < 90 ? 'bad' : s.vitals.sbp < 100 || s.vitals.sbp >= 140 ? 'warn' : 'ok'} hint={`mean ${Math.round(m)}`} />
         <Tile label="Saturation" value={s.vitals.spo2} unit="%" tone={s.vitals.spo2 < 92 ? 'bad' : s.vitals.spo2 < 95 ? 'warn' : 'ok'} />
         <Tile label="Breathing" value={s.vitals.rr} unit="/min" tone={s.vitals.rr > 24 ? 'warn' : 'ok'} />
-        <Tile label="Temperature" value={s.vitals.tempC.toFixed(1)} unit="C" tone={s.vitals.tempC >= 38 ? 'bad' : s.vitals.tempC >= 37.5 ? 'warn' : 'ok'} />
+        <Tile label="Temperature" value={s.vitals.tempC.toFixed(1)} unit="°C" tone={s.vitals.tempC >= 38 ? 'bad' : s.vitals.tempC >= 37.5 ? 'warn' : 'ok'} />
         <Tile label="Shock index" value={si.toFixed(2)} tone={si >= 1.7 ? 'bad' : si >= 0.9 ? 'warn' : 'ok'} hint={si >= 0.9 ? 'raised' : 'reassuring'} />
       </div>
-      {s.loss > 0 && (
+      {s.loss > 0 && (s.flags.concealed ? (
+        <div className="rounded-xl border bg-card p-2 text-xs">
+          <span className="font-semibold">Visible loss</span>
+          <span className="float-right tabular-nums">little or none</span>
+          <p className="mt-1 text-[11px] text-muted-foreground">What you can see is not what she has lost. Pain, tone and the pulse run ahead of the drape.</p>
+        </div>
+      ) : (
         <div className="rounded-xl border bg-card p-2">
           <div className="flex items-baseline justify-between text-xs">
             <span className="font-semibold">{s.flags.qbl ? 'Weighed loss' : 'Loss, by eye'}</span>
@@ -96,7 +102,7 @@ export function Monitor({ s }: { s: SimState }) {
           </div>
           {!s.flags.qbl && <p className="mt-1 text-[11px] text-muted-foreground">Nobody has weighed it. Visual estimates run 33 to 50% low.</p>}
         </div>
-      )}
+      ))}
       {s.vitals.gcsDrop > 0 && <div className="rounded-xl border border-rose-500/50 bg-rose-500/10 p-2 text-sm">{s.vitals.gcsDrop === 2 ? 'She is unresponsive.' : 'She is drowsy and slow to answer.'}</div>}
     </div>
   );

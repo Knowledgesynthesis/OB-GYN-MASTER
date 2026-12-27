@@ -56,7 +56,7 @@ export default function PlaybookPage() {
 
       {p.blocks.map((b) => (
         <section key={b.title} className="rounded-2xl border bg-card p-4">
-          <h2 className="font-semibold">{b.title}{b.varies && <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">practice varies</span>}</h2>
+          <h2 className="font-semibold">{b.title}{' '}{b.varies && <span className="ml-2 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:text-amber-300">practice varies</span>}</h2>
           <Prose className="mt-1" body={b.body} />
           <div className="mt-2"><Cite ids={b.src} /></div>
         </section>

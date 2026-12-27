@@ -49,7 +49,10 @@ export const TRACING: Scenario = {
       s.flags.insult = F(s, 'amnioinfusion') ? 0.2 : 1.4;
     }
     if (cause === 'rupture') {
-      s.flags.insult = 1.0 + s.t * 0.08;
+      // the blood goes into the abdomen, so the drape stays almost clean
+      s.flags.concealed = true;
+      s.flags.placentaFailing = true;
+      s.flags.insult = 1.4 + s.t * 0.12;
       s.bleedRate = 12 + s.t * 0.7;
       if (s.t === 10 && !F(s, 'rupClue1')) { s.flags.rupClue1 = true; log(s, 'The contractions have become irregular and she says the pain is now constant, through the epidural.', 'patient'); }
       if (s.t === 16 && !F(s, 'rupClue2')) { s.flags.rupClue2 = true; log(s, 'A long deceleration into the 70s that is not coming back up.', 'harm'); s.fetus.reserve = clamp(s.fetus.reserve - 12, 0, 100); }
